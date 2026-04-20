@@ -1,0 +1,86 @@
+import java.util.*;
+
+public class UrlShortener {
+
+    
+    private static Map<String, String> urlMap = new HashMap<>();
+    private static Map<String, Integer> clickCount = new HashMap<>();
+    public static String generateShortCode() {
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        StringBuilder sb = new StringBuilder();
+        Random random = new Random();
+
+        for (int i = 0; i < 6; i++) {
+            sb.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        return sb.toString();
+    }
+
+    public static String shortenUrl(String originalUrl) {
+        String code = generateShortCode();
+
+        urlMap.put(code, originalUrl);
+        clickCount.put(code, 0);
+
+        return code;
+    }
+
+    public static void redirect(String code) {
+        if (urlMap.containsKey(code)) {
+            String original = urlMap.get(code);
+
+            clickCount.put(code, clickCount.get(code) + 1);
+            System.out.println("Redirecting to: " + original);
+            System.out.println("Click Count: " + clickCount.get(code));
+        } else {
+            System.out.println("URL not found!");
+        }
+    }
+    public static void showAll() {
+        System.out.println("\nAll URLs:");
+        for (String code : urlMap.keySet()) {
+            System.out.println("Short: " + code + " -> " + urlMap.get(code)
+                    + " | Clicks: " + clickCount.get(code));
+        }
+    }
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("\n==== URL SHORTENER ====");
+            System.out.println("1. Shorten URL");
+            System.out.println("2. Open Short URL");
+            System.out.println("3. Show All URLs");
+            System.out.println("4. Exit");
+
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            if (choice == 1) {
+                System.out.print("Enter original URL: ");
+                String url = sc.nextLine();
+
+                String code = shortenUrl(url);
+                System.out.println("Short URL: " + code);
+            }
+
+            else if (choice == 2) {
+                System.out.print("Enter short code: ");
+                String code = sc.nextLine();
+                redirect(code);
+            }
+            else if (choice == 3) {
+                showAll();
+            }
+            else if (choice == 4) {
+                System.out.println("Exiting...");
+                break;
+            }
+            else {
+                System.out.println("Invalid choice!");
+            }
+        }
+        sc.close();
+    }
+}
